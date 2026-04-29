@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PawPalace - More Than Just a Pet</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #ea580c;
+            --primary-light: #fb923c;
+            --primary-dark: #c2410c;
+            --secondary: #0d9488;
+            --accent: #f59e0b;
+            --dark: #1c1917;
+            --light: #fafaf9;
+            --gray: #78716c;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body { font-family: 'Inter', sans-serif; color: var(--dark); background: var(--light); overflow-x: hidden; }
+        h1, h2, h3, h4 { font-family: 'Playfair Display', serif; }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--light); }
+        ::-webkit-scrollbar-thumb { background: var(--primary); border-radius: 4px; }
+
+        /* Header */
+        .header {
+            position: fixed; top: 0; left: 0; width: 100%; z-index: 1000;
+            padding: 1rem 5%; display: flex; justify-content: space-between; align-items: center;
+            transition: all 0.4s ease;
+        }
+        .header.scrolled {
+            background: rgba(255,255,255,0.95); backdrop-filter: blur(20px);
+            box-shadow: 0 2px 20px rgba(0,0,0,0.08); padding: 0.8rem 5%;
+        }
+        .logo { display: flex; align-items: center; gap: 0.8rem; text-decoration: none; }
+        .logo-icon {
+            width: 45px; height: 45px; background: linear-gradient(135deg, var(--primary-light), var(--primary));
+            border-radius: 12px; display: flex; align-items: center; justify-content: center;
+            color: white; font-size: 1.3rem;
+        }
+        .logo-text { font-family: 'Playfair Display'; font-size: 1.8rem; font-weight: 700; color: white; transition: color 0.3s; }
+        .header.scrolled .logo-text { color: var(--dark); }
+        .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+        .nav-links a { text-decoration: none; color: rgba(255,255,255,0.9); font-weight: 500; font-size: 0.95rem; transition: color 0.3s; position: relative; }
+        .header.scrolled .nav-links a { color: var(--dark); }
+        .nav-links a::after { content: ''; position: absolute; bottom: -5px; left: 0; width: 0; height: 2px; background: var(--primary); transition: width 0.3s; }
+        .nav-links a:hover::after { width: 100%; }
+        .nav-links a:hover { color: var(--primary); }
+        .nav-cta { background: linear-gradient(135deg, var(--primary-light), var(--primary)); color: white !important; padding: 0.7rem 1.8rem; border-radius: 50px; font-weight: 600; box-shadow: 0 4px 15px rgba(234,88,12,0.3); }
+        .mobile-menu-btn { display: none; background: none; border: none; font-size: 1.5rem; color: white; cursor: pointer; }
+        .header.scrolled .mobile-menu-btn { color: var(--dark); }
+
+        /* Hero */
+        .hero {
+            min-height: 100vh; background: linear-gradient(135deg, #fff7ed 0%, #ffedd5 50%, #fed7aa 100%);
+            display: flex; align-items: center; position: relative; overflow: hidden; padding-top: 80px;
+        }
+        .hero-blob {
+            position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.4; z-index: 0;
+        }
+        .hero-content { position: relative; z-index: 10; width: 100%; padding: 0 5%; display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center; max-width: 1400px; margin: 0 auto; }
+        .hero-badge { display: inline-flex; align-items: center; gap: 0.5rem; background: rgba(255,255,255,0.8); backdrop-filter: blur(10px); padding: 0.5rem 1.2rem; border-radius: 50px; color: var(--primary); font-weight: 600; font-size: 0.9rem; margin-bottom: 1.5rem; }
+        .hero h1 { font-size: clamp(2.8rem, 5vw, 5rem); color: var(--dark); line-height: 1.1; margin-bottom: 1.5rem; font-weight: 800; }
+        .hero h1 span { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .hero p { font-size: 1.2rem; color: var(--gray); margin-bottom: 2.5rem; max-width: 500px; line-height: 1.7; }
+        .hero-buttons { display: flex; gap: 1rem; flex-wrap: wrap; }
+        .btn-primary { background: linear-gradient(135deg, var(--primary-light), var(--primary)); color: white; padding: 1rem 2.5rem; border-radius: 50px; text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 0.5rem; box-shadow: 0 10px 30px rgba(234,88,12,0.3); transition: all 0.3s; border: none; cursor: pointer; font-size: 1rem; }
+        .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 15px 40px rgba(234,88,12,0.4); }
+        .btn-secondary { background: white; color: var(--dark); padding: 1rem 2.5rem; border-radius: 50px; text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 0.5rem; border: 2px solid var(--dark); transition: all 0.3s; }
+        .btn-secondary:hover { background: var(--dark); color: white; transform: translateY(-3px); }
+        .hero-image { position: relative; }
+        .hero-image-main { width: 100%; max-width: 550px; border-radius: 30px; box-shadow: 0 30px 60px rgba(0,0,0,0.15); object-fit: cover; height: 500px; }
+        .floating-card { position: absolute; background: white; padding: 1rem 1.5rem; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); display: flex; align-items: center; gap: 0.8rem; animation: float-card 3s ease-in-out infinite; }
+        .floating-card.card-1 { top: 5%; left: -10%; }
+        .floating-card.card-2 { bottom: 10%; right: -5%; animation-delay: 1.5s; }
+        .floating-card i { font-size: 1.5rem; color: var(--primary); }
+        .floating-card span { font-weight: 600; color: var(--dark); font-size: 0.9rem; }
+        @keyframes float-card { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-15px); } }
+        .hero-stats { display: flex; gap: 3rem; margin-top: 3rem; padding-top: 2rem; border-top: 1px solid rgba(0,0,0,0.1); }
+        .stat-item h3 { font-size: 2.5rem; color: var(--primary); font-weight: 800; }
+        .stat-item p { font-size: 0.9rem; color: var(--gray); margin: 0; }
+
+        /* Scroll Banners */
+        .scroll-banner { background: var(--dark); padding: 1.2rem 0; overflow: hidden; position: relative; }
+        .scroll-banner::before, .scroll-banner::after { content: ''; position: absolute; top: 0; width: 150px; height: 100%; z-index: 2; pointer-events: none; }
+        .scroll-banner::before { left: 0; background: linear-gradient(to right, var(--dark), transparent); }
+        .scroll-banner::after { right: 0; background: linear-gradient(to left, var(--dark), transparent); }
+        .banner-track { display: inline-flex; animation: scroll-left 30s linear infinite; }
+        .banner-track-reverse { animation: scroll-right 25s linear infinite; }
+        .banner-item { display: inline-flex; align-items: center; gap: 0.8rem; padding: 0 3rem; color: white; font-size: 1.1rem; font-weight: 500; white-space: nowrap; }
+        .banner-item i { color: var(--accent); font-size: 1.3rem; }
+        @keyframes scroll-left { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+        @keyframes scroll-right { 0% { transform: translateX(-50%); } 100% { transform: translateX(0); } }
+
+        /* Sections */
+        section { padding: 6rem 5%; }
+        .section-header { text-align: center; max-width: 700px; margin: 0 auto 4rem; }
+        .section-tag { display: inline-block; background: rgba(234,88,12,0.1); color: var(--primary); padding: 0.5rem 1.2rem; border-radius: 50px; font-size: 0.85rem; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 1rem; }
+        .section-title { font-size: clamp(2rem, 4vw, 3.2rem); color: var(--dark); margin-bottom: 1rem; line-height: 1.2; }
+        .section-subtitle { color: var(--gray); font-size: 1.1rem; line-height: 1.7; }
+
+        /* About */
+        .about { background: white; }
+        .about-grid { max-width: 1400px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: center; }
+        .about-images { position: relative; }
+        .about-img-main { width: 100%; border-radius: 24px; box-shadow: 0 20px 60px rgba(0,0,0,0.12); object-fit: cover; height: 500px; }
+        .about-img-accent { position: absolute; bottom: -30px; right: -30px; width: 220px; height: 220px; border-radius: 20px; border: 5px solid white; box-shadow: 0 10px 30px rgba(0,0,0,0.15); object-fit: cover; z-index: 2; }
+        .about-stats-badge { position: absolute; top: -20px; left: -20px; background: linear-gradient(135deg, var(--primary-light), var(--primary)); color: white; padding: 1.5rem 2rem; border-radius: 16px; box-shadow: 0 10px 30px rgba(234,88,12,0.3); z-index: 2; }
+        .about-stats-badge .number { font-size: 2.5rem; font-weight: 800; display: block; }
+        .about-stats-badge .label { font-size: 0.9rem; opacity: 0.9; }
+        .about-content h3 { font-size: 2rem; margin-bottom: 1.5rem; color: var(--dark); }
+        .about-content p { color: var(--gray); line-height: 1.8; margin-bottom: 1.5rem; font-size: 1.05rem; }
+        .about-features { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 2rem; }
+        .about-feature { display: flex; align-items: flex-start; gap: 1rem; }
+        .about-feature i { width: 45px; height: 45px; background: rgba(234,88,12,0.1); color: var(--primary); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; flex-shrink: 0; }
+        .about-feature h4 { font-size: 1.1rem; margin-bottom: 0.3rem; color: var(--dark); }
+        .about-feature p { font-size: 0.9rem; margin: 0; color: var(--gray); }
+
+        /* Process */
+        .process { background: var(--light); }
+        .process-grid { max-width: 1400px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); gap: 2rem; }
+        .process-card { background: white; padding: 2.5rem 2rem; border-radius: 24px; text-align: center; box-shadow: 0 5px 20px rgba(0,0,0,0.05); transition: all 0.4s; position: relative; overflow: hidden; }
+        .process-card::before { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 4px; background: linear-gradient(135deg, var(--primary-light), var(--primary)); transform: scaleX(0); transition: transform 0.4s; }
+        .process-card:hover::before { transform: scaleX(1); }
+        .process-card:hover { transform: translateY(-10px); box-shadow: 0 20px 50px rgba(0,0,0,0.1); }
+        .process-number { width: 60px; height: 60px; background: linear-gradient(135deg, var(--primary-light), var(--primary)); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; font-weight: 700; margin: 0 auto 1.5rem; box-shadow: 0 8px 20px rgba(234,88,12,0.3); }
+        .process-card h3 { font-size: 1.3rem; margin-bottom: 0.8rem; color: var(--dark); }
+        .process-card p { color: var(--gray); font-size: 0.95rem; line-height: 1.6; }
+
+        /* Why Love */
+        .why-love { background: white; position: relative; overflow: hidden; }
+        .why-grid { max-width: 1400px; margin: 0 auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.5rem; }
+        .why-card { background: var(--light); padding: 3rem 2rem; border-radius: 24px; transition: all 0.4s; position: relative; overflow: hidden; }
+        .why-card::after { content: ''; position: absolute; bottom: 0; left: 0; width: 100%; height: 0; background: linear-gradient(135deg, var(--primary-light), var(--primary)); transition: height 0.4s; z-index: 0; }
+        .why-card:hover::after { height: 100%; }
+        .why-card:hover { transform: translateY(-5px); }
+        .why-card > * { position: relative; z-index: 1; }
+        .why-card:hover h3, .why-card:hover p, .why-card:hover .why-icon { color: white; }
+        .why-icon { width: 70px; height: 70px; background: white; border-radius: 20px; display: flex; align-items: center; justify-content: center; font-size: 1.8rem; color: var(--primary); margin-bottom: 1.5rem; box-shadow: 0 5px 20px rgba(0,0,0,0.05); transition: all 0.4s; }
+        .why-card h3 { font-size: 1.4rem; margin-bottom: 1rem; color: var(--dark); transition: color 0.4s; }
+        .why-card p { color: var(--gray); line-height: 1.7; transition: color 0.4s; }
+
+        /* Care Guide */
+        .care-guide { background: linear-gradient(135deg, #f0fdfa 0%, #ccfbf1 100%); position: relative; }
+        .care-container { max-width: 1400px; margin: 0 auto; }
+        .care-tabs { display: flex; justify-content: center; gap: 1rem; margin-bottom: 3rem; flex-wrap: wrap; }
+        .care-tab { padding: 1rem 2rem; border-radius: 50px; border: 2px solid transparent; background: white; cursor: pointer; font-weight: 600; color: var(--gray); transition: all 0.3s; font-size: 1rem; }
+        .care-tab.active { background: linear-gradient(135deg, var(--primary-light), var(--primary)); color: white; border-color: var(--primary); box-shadow: 0 8px 25px rgba(234,88,12,0.3); }
+        .care-tab:hover:not(.active) { border-color: var(--primary); color: var(--primary); }
+        .care-content { display: none; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center; animation: fadeIn 0.5s; }
+        .care-content.active { display: grid; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .care-image img { width: 100%; border-radius: 24px; box-shadow: 0 20px 60px rgba(0,0,0,0.12); object-fit: cover; height: 450px; }
+        .care-info h3 { font-size: 2rem; margin-bottom: 1.5rem; color: var(--dark); }
+        .care-info p { color: var(--gray); line-height: 1.8; margin-bottom: 2rem; font-size: 1.05rem; }
+        .care-tips { display: flex; flex-direction: column; gap: 1rem; }
+        .care-tip { display: flex; align-items: center; gap: 1rem; padding: 1rem 1.5rem; background: white; border-radius: 12px; box-shadow: 0 5px 20px rgba(0,0,0,0.05); transition: transform 0.3s; }
+        .care-tip:hover { transform: translateX(10px); }
+        .care-tip i { width: 40px; height: 40px; background: rgba(234,88,12,0.1); color: var(--primary); border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+
+        /* Testimonials */
+        .testimonials { background: var(--light); }
+        .testimonials-grid { max-width: 1400px; margin: 0 auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.5rem; }
+        .testimonial-card { background: white; border-radius: 24px; overflow: hidden; box-shadow: 0 10px 40px rgba(0,0,0,0.05); transition: all 0.4s; }
+        .testimonial-card:hover { transform: translateY(-10px); box-shadow: 0 20px 50px rgba(0,0,0,0.1); }
+        .testimonial-image { width: 100%; height: 250px; object-fit: cover; }
+        .testimonial-content { padding: 2rem; }
+        .testimonial-stars { color: var(--accent); margin-bottom: 1rem; font-size: 1rem; }
+        .testimonial-text { color: var(--gray); line-height: 1.7; margin-bottom: 1.5rem; font-style: italic; }
+        .testimonial-author { display: flex; align-items: center; gap: 1rem; }
+        .author-avatar { width: 50px; height: 50px; border-radius: 50%; object-fit: cover; border: 3px solid var(--primary); }
+        .author-info h4 { color: var(--dark); font-size: 1.1rem; margin-bottom: 0.2rem; }
+        .author-info p { color: var(--gray); font-size: 0.9rem; }
+
+        /* Stats */
+        .stats { background: var(--dark); padding: 4rem 5%; position: relative; overflow: hidden; }
+        .stats-grid { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); gap: 3rem; text-align: center; }
+        .stat-number { font-size: 3.5rem; font-weight: 800; color: var(--primary-light); font-family: 'Playfair Display'; }
+        .stat-label { color: rgba(255,255,255,0.7); font-size: 1rem; }
+
+        /* CTA */
+        .cta { background: linear-gradient(135deg, var(--primary-light), var(--primary)); padding: 6rem 5%; text-align: center; position: relative; overflow: hidden; }
+        .cta h2 { font-size: 3rem; color: white; margin-bottom: 1rem; }
+        .cta p { color: rgba(255,255,255,0.9); font-size: 1.2rem; margin-bottom: 2.5rem; max-width: 600px; margin-left: auto; margin-right: auto; }
+        .cta .btn { background: white; color: var(--primary); padding: 1rem 2.5rem; border-radius: 50px; text-decoration: none; font-weight: 600; font-size: 1.1rem; display: inline-flex; align-items: center; gap: 0.5rem; transition: all 0.3s; }
+        .cta .btn:hover { transform: translateY(-3px); box-shadow: 0 15px 40px rgba(0,0,0,0.2); }
+
+        /* Footer */
+        .footer { background: #0c0a09; color: rgba(255,255,255,0.7); padding: 5rem 5% 2rem; }
+        .footer-grid { max-width: 1400px; margin: 0 auto; display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 4rem; margin-bottom: 4rem; }
+        .footer-brand .logo-text { color: white; font-size: 2rem; margin-bottom: 1.5rem; display: inline-block; }
+        .footer-brand p { line-height: 1.8; margin-bottom: 2rem; }
+        .social-links { display: flex; gap: 1rem; }
+        .social-links a { width: 45px; height: 45px; background: rgba(255,255,255,0.1); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; text-decoration: none; transition: all 0.3s; }
+        .social-links a:hover { background: var(--primary); transform: translateY(-3px); }
+        .footer-column h4 { font-size: 1.2rem; margin-bottom: 1.5rem; color: white; }
+        .footer-column ul { list-style: none; }
+        .footer-column ul li { margin-bottom: 0.8rem; }
+        .footer-column ul li a { color: rgba(255,255,255,0.6); text-decoration: none; transition: all 0.3s; display: flex; align-items: center; gap: 0.5rem; }
+        .footer-column ul li a:hover { color: var(--primary); padding-left: 5px; }
+        .footer-bottom { border-top: 1px solid rgba(255,255,255,0.1); padding-top: 2rem; text-align: center; color: rgba(255,255,255,0.4); font-size: 0.9rem; }
+
+        /* Mobile Menu */
+        .mobile-menu { position: fixed; top: 0; right: -100%; width: 80%; max-width: 400px; height: 100vh; background: white; z-index: 1001; padding: 6rem 2rem 2rem; transition: right 0.4s ease; box-shadow: -10px 0 30px rgba(0,0,0,0.1); }
+        .mobile-menu.active { right: 0; }
+        .mobile-menu-close { position: absolute; top: 1.5rem; right: 1.5rem; background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--dark); }
+        .mobile-menu ul { list-style: none; }
+        .mobile-menu ul li { margin-bottom: 1.5rem; }
+        .mobile-menu ul li a { text-decoration: none; color: var(--dark); font-size: 1.2rem; font-weight: 600; display: block; padding: 0.5rem 0; border-bottom: 1px solid rgba(0,0,0,0.05); }
+        .overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; opacity: 0; visibility: hidden; transition: all 0.3s; }
+        .overlay.active { opacity: 1; visibility: visible; }
+
+        /* Animations */
+        .reveal { opacity: 0; transform: translateY(30px); transition: all 0.8s ease; }
+        .reveal.active { opacity: 1; transform: translateY(0); }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .hero-content { grid-template-columns: 1fr; text-align: center; }
+            .hero p { margin: 0 auto 2.5rem; }
+            .hero-buttons { justify-content: center; }
+            .hero-stats { justify-content: center; }
+            .hero-image { order: -1; }
+            .about-grid { grid-template-columns: 1fr; gap: 3rem; }
+            .process-grid { grid-template-columns: repeat(2, 1fr); }
+            .why-grid { grid-template-columns: repeat(2, 1fr); }
+            .testimonials-grid { grid-template-columns: repeat(2, 1fr); }
+            .care-content.active { grid-template-columns: 1fr; }
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+            .footer-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 768px) {
+            .nav-links { display: none; }
+            .mobile-menu-btn { display: block; }
+            .hero h1 { font-size: 2.5rem; }
+            .process-grid, .why-grid, .testimonials-grid, .stats-grid { grid-template-columns: 1fr; }
+            .footer-grid { grid-template-columns: 1fr; gap: 2rem; }
+            .about-features { grid-template-columns: 1fr; }
+            .about-img-accent { display: none; }
+            .about-stats-badge { display: none; }
+            .cta h2 { font-size: 2rem; }
+            section { padding: 4rem 5%; }
+        }
+        @media (max-width: 480px) {
+            .hero-stats { flex-direction: column; gap: 1.5rem; }
+            .floating-card { display: none; }
+        }
+    </style>
+<base target="_blank">
+</head>
+<body>
+
+    <!-- Header -->
+    <header class="header" id="header">
+        <a href="#" class="logo">
+            <div class="logo-icon"><i class="fas fa-paw"></i></div>
+            <span class="logo-text">PawPalace</span>
+        </a>
+        <nav>
+            <ul class="nav-links">
+                <li><a href="#home">Home</a></li>
+                <li><a href="#about">About Us</a></li>
+                <li><a href="#process">Process</a></li>
+                <li><a href="#care">Care Guide</a></li>
+                <li><a href="#testimonials">Stories</a></li>
+                <li><a href="#contact" class="nav-cta">Get Started</a></li>
+            </ul>
+        </nav>
+        <button class="mobile-menu-btn" id="mobileMenuBtn"><i class="fas fa-bars"></i></button>
+    </header>
+
+    <!-- Mobile Menu -->
+    <div class="overlay" id="overlay"></div>
+    <div class="mobile-menu" id="mobileMenu">
+        <button class="mobile-menu-close" id="mobileMenuClose"><i class="fas fa-times"></i></button>
+        <ul>
+            <li><a href="#home" class="mobile-link">Home</a></li>
+            <li><a href="#about" class="mobile-link">About Us</a></li>
+            <li><a href="#process" class="mobile-link">Process</a></li>
+            <li><a href="#care" class="mobile-link">Care Guide</a></li>
+            <li><a href="#testimonials" class="mobile-link">Stories</a></li>
+            <li><a href="#contact" class="mobile-link">Contact</a></li>
+        </ul>
+    </div>
+
+    <!-- Hero Section -->
+    <section class="hero" id="home">
+        <div class="hero-blob w-96 h-96 bg-orange-200 top-20 -left-48"></div>
+        <div class="hero-blob w-80 h-80 bg-orange-300 bottom-20 -right-40"></div>
+        <div class="hero-blob w-64 h-64 bg-yellow-200 top-1/2 left-1/3"></div>
+
+        <div class="hero-content">
+            <div class="hero-text">
+                <div class="hero-badge"><i class="fas fa-heart"></i> More Than Just a Pet</div>
+                <h1>They Are <span>Family</span></h1>
+                <p>Discover the joy of true companionship. Every wag, purr, and loving gaze reminds us that pets are not just animals—they are cherished members of our family.</p>
+                <div class="hero-buttons">
+                    <a href="#process" class="btn-primary"><i class="fas fa-heart"></i> Start Your Journey</a>
+                    <a href="#about" class="btn-secondary"><i class="fas fa-play-circle"></i> Learn More</a>
+                </div>
+                <div class="hero-stats">
+                    <div class="stat-item"><h3 class="counter" data-target="15000">0</h3><p>Happy Pets</p></div>
+                    <div class="stat-item"><h3 class="counter" data-target="8500">0</h3><p>Families Helped</p></div>
+                    <div class="stat-item"><h3 class="counter" data-target="12">0</h3><p>Years Experience</p></div>
+                </div>
+            </div>
+            <div class="hero-image">
+                <img src="https://images.unsplash.com/photo-1587300003388-59208cc962cb?w=800&h=700&fit=crop" alt="Happy dog" class="hero-image-main">
+                <div class="floating-card card-1"><i class="fas fa-shield-alt"></i><span>Trusted Care</span></div>
+                <div class="floating-card card-2"><i class="fas fa-users"></i><span>10k+ Families</span></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Scroll Banner 1 -->
+    <div class="scroll-banner">
+        <div class="banner-track">
+            <div class="banner-item"><i class="fas fa-heart"></i> Unconditional Love</div>
+            <div class="banner-item"><i class="fas fa-home"></i> Forever Home</div>
+            <div class="banner-item"><i class="fas fa-hand-holding-heart"></i> Proper Care</div>
+            <div class="banner-item"><i class="fas fa-bone"></i> Nutrition First</div>
+            <div class="banner-item"><i class="fas fa-stethoscope"></i> Health Checkups</div>
+            <div class="banner-item"><i class="fas fa-graduation-cap"></i> Training & Love</div>
+            <div class="banner-item"><i class="fas fa-camera"></i> Cherish Moments</div>
+            <div class="banner-item"><i class="fas fa-paw"></i> Family Member</div>
+            <!-- Duplicate for seamless loop -->
+            <div class="banner-item"><i class="fas fa-heart"></i> Unconditional Love</div>
+            <div class="banner-item"><i class="fas fa-home"></i> Forever Home</div>
+            <div class="banner-item"><i class="fas fa-hand-holding-heart"></i> Proper Care</div>
+            <div class="banner-item"><i class="fas fa-bone"></i> Nutrition First</div>
+            <div class="banner-item"><i class="fas fa-stethoscope"></i> Health Checkups</div>
+            <div class="banner-item"><i class="fas fa-graduation-cap"></i> Training & Love</div>
+            <div class="banner-item"><i class="fas fa-camera"></i> Cherish Moments</div>
+            <div class="banner-item"><i class="fas fa-paw"></i> Family Member</div>
+        </div>
+    </div>
+
+    <!-- About Us Section -->
+    <section class="about" id="about">
+        <div class="section-header reveal">
+            <div class="section-tag">About Us</div>
+            <h2 class="section-title">Where Every Pet is Treated Like Royalty</h2>
+            <p class="section-subtitle">Founded with a passion for animal welfare, we have grown into a comprehensive family for pets and their owners.</p>
+        </div>
+        <div class="about-grid">
+            <div class="about-images reveal">
+                <img src="https://images.unsplash.com/photo-1548199973-03cce0bbc87b?w=600&h=600&fit=crop" alt="Dog playing" class="about-img-main">
+                <img src="https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=400&h=400&fit=crop" alt="Cat" class="about-img-accent">
+                <div class="about-stats-badge"><span class="number">12+</span><span class="label">Years of Love</span></div>
+            </div>
+            <div class="about-content reveal">
+                <h3>A Home Away From Home</h3>
+                <p>At PawPalace, we understand that your pet is not just an animal—they are a beloved member of your family. Our mission is to provide the highest quality care, ensuring every pet feels loved, safe, and cherished.</p>
+                <p>With over 12 years of experience, our team of certified pet care specialists is dedicated to creating personalized care plans that cater to the unique needs of each furry friend.</p>
+                <div class="about-features">
+                    <div class="about-feature"><i class="fas fa-heart"></i><div><h4>Made with Love</h4><p>Every interaction starts with genuine care</p></div></div>
+                    <div class="about-feature"><i class="fas fa-certificate"></i><div><h4>Certified Experts</h4><p>Professionally trained staff members</p></div></div>
+                    <div class="about-feature"><i class="fas fa-clock"></i><div><h4>24/7 Support</h4><p>Round the clock emergency assistance</p></div></div>
+                    <div class="about-feature"><i class="fas fa-award"></i><div><h4>Award Winning</h4><p>Recognized excellence in pet care</p></div></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Featured Process Section -->
+    <section class="process" id="process">
+        <div class="section-header reveal">
+            <div class="section-tag">Our Process</div>
+            <h2 class="section-title">How We Care For Your Best Friend</h2>
+            <p class="section-subtitle">A seamless journey from the moment you walk in until your pet returns home happy and healthy.</p>
+        </div>
+        <div class="process-grid">
+            <div class="process-card reveal">
+                <div class="process-number">1</div>
+                <h3>Initial Assessment</h3>
+                <p>Comprehensive health and behavior evaluation to understand your pet's unique needs and personality.</p>
+            </div>
+            <div class="process-card reveal" style="transition-delay: 0.1s;">
+                <div class="process-number">2</div>
+                <h3>Customized Plan</h3>
+                <p>Tailored nutrition, exercise, and wellness programs designed specifically for your pet's requirements.</p>
+            </div>
+            <div class="process-card reveal" style="transition-delay: 0.2s;">
+                <div class="process-number">3</div>
+                <h3>Premium Care</h3>
+                <p>Your pet receives world-class care with premium products, expert handling, and constant supervision.</p>
+            </div>
+            <div class="process-card reveal" style="transition-delay: 0.3s;">
+                <div class="process-number">4</div>
+                <h3>Happy Return</h3>
+                <p>Receive detailed reports, photos, and a happier pet ready to shower you with love and affection.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Why Love Pets Section -->
+    <section class="why-love" id="why-love">
+        <div class="section-header reveal">
+            <div class="section-tag">Why We Love Them</div>
+            <h2 class="section-title">The Magic They Bring to Our Lives</h2>
+            <p class="section-subtitle">Discover the countless ways pets enrich our existence and make every day brighter.</p>
+        </div>
+        <div class="why-grid">
+            <div class="why-card reveal">
+                <div class="why-icon"><i class="fas fa-heart"></i></div>
+                <h3>Unconditional Love</h3>
+                <p>Pets love us without judgment, offering a pure and selfless affection that brightens even our darkest days.</p>
+            </div>
+            <div class="why-card reveal" style="transition-delay: 0.1s;">
+                <div class="why-icon"><i class="fas fa-brain"></i></div>
+                <h3>Stress Relief</h3>
+                <p>Studies show that interacting with pets reduces cortisol levels and increases oxytocin, promoting mental wellness.</p>
+            </div>
+            <div class="why-card reveal" style="transition-delay: 0.2s;">
+                <div class="why-icon"><i class="fas fa-running"></i></div>
+                <h3>Active Lifestyle</h3>
+                <p>Pets encourage us to stay active, explore outdoors, and maintain a healthier, more vibrant lifestyle.</p>
+            </div>
+            <div class="why-card reveal">
+                <div class="why-icon"><i class="fas fa-users"></i></div>
+                <h3>Social Connection</h3>
+                <p>Pets help us connect with others, breaking down barriers and creating communities of fellow animal lovers.</p>
+            </div>
+            <div class="why-card reveal" style="transition-delay: 0.1s;">
+                <div class="why-icon"><i class="fas fa-shield-alt"></i></div>
+                <h3>Emotional Security</h3>
+                <p>The presence of a pet provides comfort, reduces anxiety, and creates a sense of safety and belonging.</p>
+            </div>
+            <div class="why-card reveal" style="transition-delay: 0.2s;">
+                <div class="why-icon"><i class="fas fa-smile"></i></div>
+                <h3>Daily Joy</h3>
+                <p>From playful antics to gentle cuddles, pets bring endless moments of laughter and happiness into our lives.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Scroll Banner 2 -->
+    <div class="scroll-banner">
+        <div class="banner-track banner-track-reverse">
+            <div class="banner-item"><i class="fas fa-bone"></i> Premium Nutrition</div>
+            <div class="banner-item"><i class="fas fa-cut"></i> Professional Grooming</div>
+            <div class="banner-item"><i class="fas fa-stethoscope"></i> Expert Veterinary</div>
+            <div class="banner-item"><i class="fas fa-home"></i> Luxury Boarding</div>
+            <div class="banner-item"><i class="fas fa-graduation-cap"></i> Training Programs</div>
+            <div class="banner-item"><i class="fas fa-camera"></i> Pet Photography</div>
+            <div class="banner-item"><i class="fas fa-birthday-cake"></i> Birthday Parties</div>
+            <div class="banner-item"><i class="fas fa-paw"></i> PawPalace Care</div>
+            <!-- Duplicate -->
+            <div class="banner-item"><i class="fas fa-bone"></i> Premium Nutrition</div>
+            <div class="banner-item"><i class="fas fa-cut"></i> Professional Grooming</div>
+            <div class="banner-item"><i class="fas fa-stethoscope"></i> Expert Veterinary</div>
+            <div class="banner-item"><i class="fas fa-home"></i> Luxury Boarding</div>
+            <div class="banner-item"><i class="fas fa-graduation-cap"></i> Training Programs</div>
+            <div class="banner-item"><i class="fas fa-camera"></i> Pet Photography</div>
+            <div class="banner-item"><i class="fas fa-birthday-cake"></i> Birthday Parties</div>
+            <div class="banner-item"><i class="fas fa-paw"></i> PawPalace Care</div>
+        </div>
+    </div>
+
+    <!-- Pet Care Guide Section -->
+    <section class="care-guide" id="care">
+        <div class="section-header reveal">
+            <div class="section-tag">Care Guide</div>
+            <h2 class="section-title">How to Take Care of Your Furry Friend</h2>
+            <p class="section-subtitle">Expert tips and guidance to ensure your pet lives a long, healthy, and happy life.</p>
+        </div>
+        <div class="care-container">
+            <div class="care-tabs reveal">
+                <button class="care-tab active" data-tab="nutrition">Nutrition</button>
+                <button class="care-tab" data-tab="exercise">Exercise</button>
+                <button class="care-tab" data-tab="grooming">Grooming</button>
+                <button class="care-tab" data-tab="health">Healthcare</button>
+            </div>
+
+            <div class="care-content active" id="nutrition">
+                <div class="care-image"><img src="https://images.unsplash.com/photo-1589924691995-400dc9ecc119?w=600&h=500&fit=crop" alt="Pet nutrition"></div>
+                <div class="care-info">
+                    <h3>Proper Nutrition is Key</h3>
+                    <p>A balanced diet is the foundation of your pet's health. Understanding their nutritional needs ensures they stay energetic, maintain a healthy weight, and live longer.</p>
+                    <div class="care-tips">
+                        <div class="care-tip"><i class="fas fa-check"></i><span>Choose high-quality protein-rich food appropriate for their age and breed</span></div>
+                        <div class="care-tip"><i class="fas fa-check"></i><span>Establish consistent feeding schedules and avoid overfeeding</span></div>
+                        <div class="care-tip"><i class="fas fa-check"></i><span>Always provide fresh, clean water and monitor hydration levels</span></div>
+                        <div class="care-tip"><i class="fas fa-check"></i><span>Consult your vet before making any major dietary changes</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="care-content" id="exercise">
+                <div class="care-image"><img src="https://images.unsplash.com/photo-1601758228041-f3b2795255f1?w=600&h=500&fit=crop" alt="Pet exercise"></div>
+                <div class="care-info">
+                    <h3>Daily Exercise & Play</h3>
+                    <p>Regular physical activity keeps your pet physically fit and mentally stimulated. It's essential for preventing obesity and behavioral issues.</p>
+                    <div class="care-tips">
+                        <div class="care-tip"><i class="fas fa-check"></i><span>30-60 minutes of daily walks or play sessions</span></div>
+                        <div class="care-tip"><i class="fas fa-check"></i><span>Interactive toys and puzzle feeders for mental stimulation</span></div>
+                        <div class="care-tip"><i class="fas fa-check"></i><span>Swimming for low-impact joint health</span></div>
+                        <div class="care-tip"><i class="fas fa-check"></i><span>Agility training to build confidence and strength</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="care-content" id="grooming">
+                <div class="care-image"><img src="https://images.unsplash.com/photo-1516734212186-a967f81ad0d7?w=600&h=500&fit=crop" alt="Pet grooming"></div>
+                <div class="care-info">
+                    <h3>Regular Grooming Routine</h3>
+                    <p>Grooming isn't just about looks—it's about health. Regular maintenance prevents skin issues, matting, and helps spot health concerns early.</p>
+                    <div class="care-tips">
+                        <div class="care-tip"><i class="fas fa-check"></i><span>Brush coat 2-3 times per week to prevent matting</span></div>
+                        <div class="care-tip"><i class="fas fa-check"></i><span>Monthly nail trimming to prevent overgrowth</span></div>
+                        <div class="care-tip"><i class="fas fa-check"></i><span>Regular ear cleaning and dental care</span></div>
+                        <div class="care-tip"><i class="fas fa-check"></i><span>Professional grooming every 6-8 weeks</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="care-content" id="health">
+                <div class="care-image"><img src="https://images.unsplash.com/photo-1628009368231-7bb7cfcb0def?w=600&h=500&fit=crop" alt="Pet health"></div>
+                <div class="care-info">
+                    <h3>Healthcare & Wellness</h3>
+                    <p>Preventive care is the best care. Regular checkups, vaccinations, and parasite prevention keep your pet healthy and catch issues early.</p>
+                    <div class="care-tips">
+                        <div class="care-tip"><i class="fas fa-check"></i><span>Annual veterinary wellness exams</span></div>
+                        <div class="care-tip"><i class="fas fa-check"></i><span>Keep vaccinations up to date</span></div>
+                        <div class="care-tip"><i class="fas fa-check"></i><span>Monthly parasite prevention</span></div>
+                        <div class="care-tip"><i class="fas fa-check"></i><span>Dental cleanings as recommended by vet</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Stats Section -->
+    <section class="stats">
+        <div class="stats-grid">
+            <div class="reveal"><div class="stat-number counter" data-target="15000">0</div><div class="stat-label">Pets Cared For</div></div>
+            <div class="reveal" style="transition-delay: 0.1s;"><div class="stat-number counter" data-target="50">0</div><div class="stat-label">Expert Staff</div></div>
+            <div class="reveal" style="transition-delay: 0.2s;"><div class="stat-number counter" data-target="98">0</div><div class="stat-label">% Satisfaction</div></div>
+            <div class="reveal" style="transition-delay: 0.3s;"><div class="stat-number counter" data-target="24">0</div><div class="stat-label">Hour Support</div></div>
+        </div>
+    </section>
+
+    <!-- Testimonials Section -->
+    <section class="testimonials" id="testimonials">
+        <div class="section-header reveal">
+            <div class="section-tag">Happy Tails</div>
+            <h2 class="section-title">Stories From Our Beloved Community</h2>
+            <p class="section-subtitle">Real stories from real pet parents who have experienced the PawPalace difference.</p>
+        </div>
+        <div class="testimonials-grid">
+            <div class="testimonial-card reveal">
+                <img src="https://images.unsplash.com/photo-1587300003388-59208cc962cb?w=600&h=300&fit=crop" alt="Dog with owner" class="testimonial-image">
+                <div class="testimonial-content">
+                    <div class="testimonial-stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+                    <p class="testimonial-text">"The nutrition guide completely changed my dog's energy levels. He's like a puppy again at 8 years old! This community truly understands that pets are family."</p>
+                    <div class="testimonial-author">
+                        <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&h=100&fit=crop" alt="Sarah" class="author-avatar">
+                        <div class="author-info"><h4>Sarah Mitchell</h4><p>Dog Mom to Max</p></div>
+                    </div>
+                </div>
+            </div>
+            <div class="testimonial-card reveal" style="transition-delay: 0.1s;">
+                <img src="https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=600&h=300&fit=crop" alt="Cat with owner" class="testimonial-image">
+                <div class="testimonial-content">
+                    <div class="testimonial-stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+                    <p class="testimonial-text">"I never understood why my cat behaved certain ways until I found PawPalace. The behavioral insights helped us build an unbreakable bond. She's not just a pet—she's my child."</p>
+                    <div class="testimonial-author">
+                        <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop" alt="James" class="author-avatar">
+                        <div class="author-info"><h4>James Cooper</h4><p>Cat Dad to Luna</p></div>
+                    </div>
+                </div>
+            </div>
+            <div class="testimonial-card reveal" style="transition-delay: 0.2s;">
+                <img src="https://images.unsplash.com/photo-1425082661705-1834bfd09dca?w=600&h=300&fit=crop" alt="Rabbit with family" class="testimonial-image">
+                <div class="testimonial-content">
+                    <div class="testimonial-stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+                    <p class="testimonial-text">"Even our rabbit gets royal treatment! The small pet care section is incredible. Every animal deserves to be treated as family, no matter their size or species."</p>
+                    <div class="testimonial-author">
+                        <img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=100&h=100&fit=crop" alt="Emma" class="author-avatar">
+                        <div class="author-info"><h4>Emma Thompson</h4><p>Pet Mom to Clover</p></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="cta" id="contact">
+        <h2>Ready to Give Your Pet the Best?</h2>
+        <p>Join thousands of happy pet families who trust PawPalace for their beloved companions. Because they deserve nothing but the best.</p>
+        <a href="#" class="btn"><i class="fas fa-paw"></i> Start Your Journey</a>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-grid">
+            <div class="footer-brand">
+                <span class="logo-text">PawPalace</span>
+                <p>Building stronger bonds between pets and their families through love, knowledge, and community. Every pet deserves to be treated like royalty.</p>
+                <div class="social-links">
+                    <a href="#"><i class="fab fa-facebook-f"></i></a>
+                    <a href="#"><i class="fab fa-instagram"></i></a>
+                    <a href="#"><i class="fab fa-twitter"></i></a>
+                    <a href="#"><i class="fab fa-youtube"></i></a>
+                </div>
+            </div>
+            <div class="footer-column">
+                <h4>Quick Links</h4>
+                <ul>
+                    <li><a href="#home">Home</a></li>
+                    <li><a href="#about">About Us</a></li>
+                    <li><a href="#process">Our Process</a></li>
+                    <li><a href="#care">Care Guide</a></li>
+                </ul>
+            </div>
+            <div class="footer-column">
+                <h4>Services</h4>
+                <ul>
+                    <li><a href="#">Pet Boarding</a></li>
+                    <li><a href="#">Grooming Spa</a></li>
+                    <li><a href="#">Veterinary Care</a></li>
+                    <li><a href="#">Training Classes</a></li>
+                </ul>
+            </div>
+            <div class="footer-column">
+                <h4>Contact</h4>
+                <ul>
+                    <li><a href="#"><i class="fas fa-map-marker-alt"></i> 123 Pet Avenue, NY</a></li>
+                    <li><a href="#"><i class="fas fa-phone"></i> +1 (555) 123-4567</a></li>
+                    <li><a href="#"><i class="fas fa-envelope"></i> hello@pawpalace.com</a></li>
+                    <li><a href="#"><i class="fas fa-clock"></i> Open 24/7</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p> 2026 PawPalace. All Rights Reserved. Made with <i class="fas fa-heart" style="color: var(--primary);"></i> for pets everywhere.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Header scroll effect
+        const header = document.getElementById('header');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) header.classList.add('scrolled');
+            else header.classList.remove('scrolled');
+        });
+
+        // Mobile menu
+        const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+        const mobileMenu = document.getElementById('mobileMenu');
+        const overlay = document.getElementById('overlay');
+        const mobileMenuClose = document.getElementById('mobileMenuClose');
+
+        function toggleMenu() {
+            mobileMenu.classList.toggle('active');
+            overlay.classList.toggle('active');
+        }
+
+        mobileMenuBtn.addEventListener('click', toggleMenu);
+        mobileMenuClose.addEventListener('click', toggleMenu);
+        overlay.addEventListener('click', toggleMenu);
+
+        document.querySelectorAll('.mobile-link').forEach(link => {
+            link.addEventListener('click', toggleMenu);
+        });
+
+        // Smooth scroll
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
+        });
+
+        // Scroll reveal
+        const revealElements = document.querySelectorAll('.reveal');
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                }
+            });
+        }, { threshold: 0.1 });
+        revealElements.forEach(el => revealObserver.observe(el));
+
+        // Counter animation
+        const counters = document.querySelectorAll('.counter');
+        const counterObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const counter = entry.target;
+                    const target = parseInt(counter.getAttribute('data-target'));
+                    const duration = 2000;
+                    const increment = target / (duration / 16);
+                    let current = 0;
+                    const updateCounter = () => {
+                        current += increment;
+                        if (current < target) {
+                            counter.textContent = Math.floor(current).toLocaleString();
+                            requestAnimationFrame(updateCounter);
+                        } else {
+                            counter.textContent = target.toLocaleString() + '+';
+                        }
+                    };
+                    updateCounter();
+                    counterObserver.unobserve(counter);
+                }
+            });
+        }, { threshold: 0.5 });
+        counters.forEach(counter => counterObserver.observe(counter));
+
+        // Care tabs
+        const careTabs = document.querySelectorAll('.care-tab');
+        const careContents = document.querySelectorAll('.care-content');
+        careTabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                const targetId = tab.getAttribute('data-tab');
+                careTabs.forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                careContents.forEach(content => {
+                    content.classList.remove('active');
+                    if (content.id === targetId) content.classList.add('active');
+                });
+            });
+        });
+    </script>
+</body>
+</html>
